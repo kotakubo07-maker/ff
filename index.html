@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>JOJO格闘</title>
+
+<style>
+body {
+  margin: 0;
+  background: #fff8cc; /* 薄い黄色 */
+  color: black;
+  text-align: center;
+}
+
+button {
+  padding: 10px;
+  margin: 5px;
+}
+
+canvas {
+  background: #fff3a0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>JOJO格闘</h1>
+
+<!-- キャラ選択 -->
+<div id="select">
+<h2>キャラ選択</h2>
+<button onclick="sel('star')">スタープラチナ</button>
+<button onclick="sel('gold')">ゴールドエクスペリエンス</button>
+<br>
+<button onclick="start()">スタート</button>
+</div>
+
+<!-- ゲーム -->
+<div id="game" style="display:none;">
+<canvas id="c" width="600" height="300"></canvas>
+</div>
+
+<script>
+let char=null;
+
+function sel(c){
+  char=c;
+  alert("選択: "+c);
+}
+
+function start(){
+  if(!char){alert("キャラ選べ");return;}
+  document.getElementById("select").style.display="none";
+  document.getElementById("game").style.display="block";
+  init();
+}
+
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+
+let p,e;
+
+function init(){
+  p={x:100,hp:100};
+  e={x:400,hp:100};
+  loop();
+}
+
+let attacking=false;
+
+document.addEventListener("keydown",e2=>{
+  if(e2.key==="ArrowRight") p.x+=10;
+  if(e2.key==="ArrowLeft") p.x-=10;
+
+  if(e2.key==="z") attacking=true;
+
+  // ゴールドエクスペリエンス能力（回復）
+  if(e2.key===" "){
+    if(char==="gold"){
+      p.hp += 5;
+    }
+  }
+});
+
+document.addEventListener("keyup",e2=>{
+  if(e2.key==="z") attacking=false;
+});
+
+function enemyAI(){
+  if(e.x>p.x) e.x-=1;
+  else e.x+=1;
+
+  if(Math.abs(p.x-e.x)<40){
+    p.hp-=0.2;
+  }
+}
+
+function update(){
+  if(attacking && Math.abs(p.x-e.x)<50){
+    let dmg=2;
+    if(char==="star") dmg=4;
+    e.hp-=dmg;
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,600,300);
+
+  ctx.fillStyle="blue";
+  ctx.fillRect(p.x,200,30,30);
+
+  ctx.fillStyle="red";
+  ctx.fillRect(e.x,200,30,30);
+
+  ctx.fillStyle="black";
+  ctx.fillText("HP:"+Math.floor(p.hp),50,50);
+  ctx.fillText("敵:"+Math.floor(e.hp),450,50);
+
+  // 掛け声
+  if(attacking){
+    let voice="オラオラ！";
+    if(char==="gold") voice="生命を与えろ！";
+    ctx.fillText(voice,250,150);
+  }
+}
+
+function loop(){
+  enemyAI();
+  update();
+  draw();
+
+  if(p.hp<=0){alert("負け");location.reload();}
+  if(e.hp<=0){alert("勝ち");location.reload();}
+
+  requestAnimationFrame(loop);
+}
+</script>
+
+</body>
+</html>
